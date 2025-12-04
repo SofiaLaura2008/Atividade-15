@@ -2,6 +2,11 @@
   "expo": {
     "name": "atvd15-pg3",
     "slug": "atvd15-pg3",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "extra": {
+      "eas": {
+        "projectId": "0f7d731e-e428-46ea-bba3-3cca71355539"
+      }
+    }
   }
 }
