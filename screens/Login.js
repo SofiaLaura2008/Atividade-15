@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, Button, StyleSheet } from "react-native";
-import { api } from "../api"; 
+import { api } from "../api";
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState("");
@@ -12,19 +12,28 @@ export default function LoginScreen({ navigation }) {
     }
 
     try {
-      const users = await api.getUsers(); 
-      const user = users.find(u => u.email === email && u.password === senha);
+      const users = await api.getUsuarios(); 
+
+      console.log("USUÁRIOS RECEBIDOS:", users);
+
+      const user = users.find(
+        (u) => u.email === email && u.senha === senha
+      );
 
       if (!user) {
         return alert("Email ou senha incorretos!");
       }
 
+      alert("Login realizado com sucesso!");
       navigation.navigate("Inicial", { user });
     } catch (error) {
-      console.log(error);
+      console.log("ERRO LOGIN:", error);
       alert("Erro ao tentar logar!");
     }
   }
+
+
+
 
   return (
     <View style={styles.container}>

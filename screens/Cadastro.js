@@ -1,59 +1,85 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TextInput, Button, StyleSheet, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, Button, StyleSheet, Platform, Alert } from "react-native";
 import * as Notifications from "expo-notifications";
+import * as Device from "expo-device";
 import { api } from "../api";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 export default function RegisterScreen({ navigation }) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [token, setToken] = useState("");
-  const [loadingRegister, setLoadingRegister] = useState(false); 
+  const [loadingRegister, setLoadingRegister] = useState(false);
 
-  async function getToken() {
-  if (!Device.isDevice) {
-    alert("Você precisa testar em um dispositivo físico!");
-    return;
+  useEffect(() => {
+    registerForPushNotificationsAsync();
+  }, []);
+
+  async function registerForPushNotificationsAsync() {
+    let token;
+
+    if (!Device.isDevice) {
+      Alert.alert("Erro", "Você precisa testar em um dispositivo físico!");
+      return;
+    }
+
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+
+    if (existingStatus !== "granted") {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+
+    if (finalStatus !== "granted") {
+      Alert.alert("Erro", "Permissão de notificação negada!");
+      return;
+    }
+
+    const tokenData = await Notifications.getExpoPushTokenAsync();
+    token = tokenData.data;
+
+    console.log("TOKEN OBTIDO:", token);
+    Alert.alert("Token gerado:", token);
+
+    setToken(token);
+
+    if (Platform.OS === "android") {
+      await Notifications.setNotificationChannelAsync("default", {
+        name: "default",
+        importance: Notifications.AndroidImportance.MAX,
+      });
+    }
   }
-
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-
-  if (existingStatus !== "granted") {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  if (finalStatus !== "granted") {
-    alert("Permissão de notificação negada!");
-    return;
-  }
-
-  const tokenData = await Notifications.getExpoPushTokenAsync();
-  console.log("Token obtido:", tokenData.data);
-  setToken(tokenData.data);
-
-  if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", {
-      name: "default",
-      importance: Notifications.AndroidImportance.MAX,
-    });
-  }
-}
-
 
   async function register() {
     if (!nome || !email || !senha || !token) {
-      return alert("Preencha todos os campos e aguarde a geração do token!");
+      return alert("Preencha todos os campos e permita notificações!");
     }
 
     try {
       setLoadingRegister(true);
-      await api.createUser({ name: nome, email, password: senha, token });
-      alert("Usuário cadastrado!");
+
+      await api.createUser({
+        name: nome,
+        email,
+        password: senha,
+        token,
+      });
+
+      alert("Usuário cadastrado com sucesso!");
       navigation.navigate("Login");
     } catch (err) {
-      alert(err.message);
+      alert("Erro ao cadastrar usuário");
+      console.log(err);
     } finally {
       setLoadingRegister(false);
     }
@@ -67,12 +93,11 @@ export default function RegisterScreen({ navigation }) {
       <TextInput placeholder="Email" onChangeText={setEmail} style={styles.input} />
       <TextInput placeholder="Senha" secureTextEntry onChangeText={setSenha} style={styles.input} />
 
-      <Button 
-        title={loadingRegister ? "Cadastrando..." : "Cadastrar"} 
-        onPress={register} 
-        disabled={loadingRegister} 
+      <Button
+        title={loadingRegister ? "Cadastrando..." : "Cadastrar"}
+        onPress={register}
+        disabled={loadingRegister}
       />
-
 
       <View style={{ height: 10 }} />
       <Button title="Login" onPress={() => navigation.navigate("Login")} />
@@ -82,9 +107,9 @@ export default function RegisterScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,                 
-    justifyContent: "center", 
-    alignItems: "center",    
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
     padding: 20,
   },
   title: {

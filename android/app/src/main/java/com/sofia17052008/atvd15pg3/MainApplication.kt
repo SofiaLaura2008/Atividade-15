@@ -1,4 +1,4 @@
-package com.atvd15pg3
+package com.sofia17052008.atvd15pg3
 
 import android.app.Application
 import android.content.res.Configuration

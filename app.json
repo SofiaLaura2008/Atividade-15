@@ -3,10 +3,14 @@
     "name": "atvd15-pg3",
     "slug": "atvd15-pg3",
     "version": "1.0.0",
+    "android": {
+      "package": "com.sofia17052008.atvd15pg3"
+    },
     "extra": {
       "eas": {
-        "projectId": "0f7d731e-e428-46ea-bba3-3cca71355539"
+        "projectId": "2e8a6f0b-2579-418f-ab3f-658f5660a022"
       }
-    }
+    },
+    "owner": "sofia17052008"
   }
 }
