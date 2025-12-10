@@ -7,8 +7,9 @@ app.use(cors());
 app.use(express.json());
 
 // 🔥 CONFIG DO SUPABASE
-const SUPABASE_URL = "https://lwqdyjgejrpbrjbdnikb.supabase.co";
-const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3cWR5amdlanJwYnJqYmRuaWtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ4MjYyNjcsImV4cCI6MjA4MDQwMjI2N30.2cR5vfiIjoB5OwLi1ibW3f9gECdtPbmFLBhYm6o8wJw";
+const SUPABASE_URL = "https://tjzcqeactgfllckdhvjz.supabase.co";
+const SUPABASE_ANON =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqemNxZWFjdGdmbGxja2Rodmp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyMDM5NDEsImV4cCI6MjA4MDc3OTk0MX0.bSatEPXuozxKviWhz8XQemTT_BiXAeGOuaS7MQnMc9c";
 
 // Criar cliente Supabase
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON);
